@@ -1,0 +1,37 @@
+[
+    {
+        "id": 1,
+        "title": "The beginner's guide to product types",
+        "category": "Skincare 101",
+        "content": "Panduan dasar untuk memahami berbagai macam produk perawatan kulit, mulai dari cleanser, toner, serum, moisturizer, hingga sunscreen. Penting bagi pemula untuk mengetahui urutan pemakaian agar hasil maksimal.",
+        "image": ""
+    },
+    {
+        "id": 2,
+        "title": "How to identify your skin type correctly",
+        "category": "Skincare 101",
+        "content": "Metode mudah untuk mengetahui apakah tipe kulit Anda kering, berminyak, kombinasi, normal, atau sensitif dengan memperhatikan kondisi wajah setelah mencuci muka.",
+        "image": ""
+    },
+    {
+        "id": 3,
+        "title": "The ultimate guide to getting rid of acne",
+        "category": "Acne",
+        "content": "Jerawat seringkali mengganggu penampilan. Pelajari penyebab jerawat, kandungan aktif seperti Salicylic Acid atau Benzoyl Peroxide yang efektif, serta kebiasaan harian untuk mencegah jerawat datang kembali.",
+        "image": ""
+    },
+    {
+        "id": 4,
+        "title": "Active ingredients vs. Skin barrier",
+        "category": "Skincare 101",
+        "content": "Bagaimana cara menyeimbangkan penggunaan bahan aktif (seperti Retinol dan Exfoliating Acids) tanpa merusak pertahanan alami kulit (skin barrier) Anda.",
+        "image": ""
+    },
+    {
+        "id": 5,
+        "title": "Natural ingredients for skin soothing",
+        "category": "Natural",
+        "content": "Manfaat luar biasa dari Centella Asiatica, Aloe Vera, dan Green Tea Extract dalam menenangkan kulit yang kemerahan, iritasi, atau mengalami breakout.",
+        "image": ""
+    }
+]

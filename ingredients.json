@@ -1,0 +1,70 @@
+{
+    "ingredients": [
+        {
+            "name": "Hyaluronic Acid",
+            "weights": {
+                "normal": 5,
+                "dry": 5,
+                "oily": 4,
+                "sensitive": 5,
+                "combination": 5,
+                "oily_sensitive": 4.5
+            }
+        },
+        {
+            "name": "Salicylic Acid",
+            "weights": {
+                "normal": 3,
+                "dry": 2,
+                "oily": 5,
+                "sensitive": 2,
+                "combination": 4,
+                "oily_sensitive": 3.5
+            }
+        },
+        {
+            "name": "Niacinamide",
+            "weights": {
+                "normal": 5,
+                "dry": 4,
+                "oily": 5,
+                "sensitive": 4,
+                "combination": 5,
+                "oily_sensitive": 4.5
+            }
+        },
+        {
+            "name": "Centella Asiatica",
+            "weights": {
+                "normal": 4,
+                "dry": 4,
+                "oily": 4,
+                "sensitive": 5,
+                "combination": 4,
+                "oily_sensitive": 4.5
+            }
+        },
+        {
+            "name": "Ceramide",
+            "weights": {
+                "normal": 4,
+                "dry": 5,
+                "oily": 3,
+                "sensitive": 5,
+                "combination": 4,
+                "oily_sensitive": 4
+            }
+        },
+        {
+            "name": "Tea Tree Oil",
+            "weights": {
+                "normal": 3,
+                "dry": 2,
+                "oily": 5,
+                "sensitive": 2,
+                "combination": 3,
+                "oily_sensitive": 3.5
+            }
+        }
+    ]
+}
