@@ -683,19 +683,81 @@ async def predict_skin(file: UploadFile = File(...)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+def classify_product(product):
+    name = product.get("name", "").lower()
+    desc = product.get("description", "").lower()
+    
+    # 1. Specific brand/product overrides (First Priority)
+    if "originote" in name or "originote" in desc:
+        return "Cuci Muka" if "cleanser" in name else "Moisturizer"
+    if "l'occitane" in name or "l’occitane" in name:
+        return "Moisturizer"
+    if "the ordinary" in name:
+        return "Serum"
+    if "somethinc" in name:
+        if "saviour" in name or "saviour" in desc or "moisturizer" in desc or "moisturizer" in name:
+            return "Moisturizer"
+        return "Serum"
+    if "hanasui" in name:
+        if "serum" in name or "serum" in desc:
+            return "Serum"
+        return "Moisturizer"
+    if "azarine" in name:
+        if "sunscreen" in name or "sunscreen" in desc or "sunblock" in desc:
+            return "Sunscreen"
+        return "Moisturizer"
+    if "cosrx" in name:
+        if "cleanser" in name or "cleanser" in desc:
+            return "Cuci Muka"
+        return "Serum"
+    if "la roche" in name:
+        return "Moisturizer"
+    if "derma angel" in name:
+        return "Serum"
+    if "haum" in name:
+        return "Moisturizer"
+    if "scora" in name:
+        return "Moisturizer"
+    if "sariayu" in name:
+        return "Moisturizer"
+    if "natur miracle" in name:
+        return "Serum"
+        
+    # 2. Check name
+    if any(k in name for k in ["cleanser", "wash", "facial foam", "pembersih", "facial gel", "exfoliating gel", "soap"]):
+        return "Cuci Muka"
+    if any(k in name for k in ["toner", "toning", "pads", "pad"]):
+        return "Toner"
+    if any(k in name for k in ["sunscreen", "sunblock", "uv shield", "spf"]):
+        return "Sunscreen"
+    if any(k in name for k in ["moisturizer", "moisturizing", "cream", "pelembap", "hydrator", "water cream", "night cream", "day cream", "mattifying cream"]):
+        return "Moisturizer"
+    if any(k in name for k in ["serum", "ampoule", "essence"]):
+        return "Serum"
+        
+    # 3. Check description
+    if any(k in desc for k in ["pembersih wajah", "facial wash", "facial foam", "mencuci wajah", "sabun wajah", "sabun muka"]):
+        return "Cuci Muka"
+    if any(k in desc for k in ["toner wajah", "toner eksfoliasi", "toning"]):
+        return "Toner"
+    if any(k in desc for k in ["sunscreen", "sunblock", "uv shield", "melindungi dari sinar matahari"]):
+        return "Sunscreen"
+    if any(k in desc for k in ["pelembap wajah", "krim pelembap", "moisturizer", "menjaga kelembapan", "kelembapan ekstra", "water cream"]):
+        return "Moisturizer"
+        
+    return "Serum"
+
 @app.get("/recommendations/{skin_type}")
 async def get_recommendations(skin_type: str, request: Request):
     all_products = load_products()
     ingredients_master = load_ingredients_master()["ingredients"]
     
-    filtered = [p for p in all_products if p["skin_type"].lower() == skin_type.lower()]
-    
-    if not filtered:
-        return {"message": f"Tidak ada produk untuk jenis kulit {skin_type}", "data": []}
+    if not all_products:
+        return {"message": "Tidak ada produk dalam database", "data": []}
 
     results = []
     
-    for p in filtered:
+    for p in all_products:
         p_ingredients = p.get("ingredients", [])
         product_ingredient_weights = []
         details = []
@@ -714,26 +776,69 @@ async def get_recommendations(skin_type: str, request: Request):
             
         s_i = s_i * (p.get("rating", 1)**0.2) * (p.get("price", 100000)**-0.1)
         
+        image_url = p.get("image", "")
+        base_url = str(request.base_url).rstrip("/")
+        if image_url.startswith("/"):
+            image_url = f"{base_url}{image_url}"
+
         results.append({
             **p,
+            "image": image_url,
             "wp_score": float(s_i),
             "calculation_details": details
         })
 
-    total_s = sum(r["wp_score"] for r in results)
-    for r in results:
-        r["wp_score"] = r["wp_score"] / total_s if total_s > 0 else 0
+    # Sort globally by WP score
+    results_sorted = sorted(results, key=lambda x: x["wp_score"], reverse=True)
 
-    base_url = str(request.base_url).rstrip("/")
-    for item in results:
-        if item["image"].startswith("/"):
-            item["image"] = f"{base_url}{item['image']}"
+    # Classify and group into steps
+    steps_definition = [
+        {
+            "step": "Cuci Muka",
+            "description": "Langkah pertama untuk membersihkan kotoran dan sebum tanpa merusak barrier kulit."
+        },
+        {
+            "step": "Toner",
+            "description": "Menyeimbangkan pH kulit setelah mencuci muka dan menyiapkan kulit untuk langkah berikutnya."
+        },
+        {
+            "step": "Serum",
+            "description": "Konsentrat bahan aktif yang menargetkan masalah kulit tertentu secara mendalam."
+        },
+        {
+            "step": "Moisturizer",
+            "description": "Mengunci kelembapan dan menghidrasi kulit agar tetap kenyal serta memperkuat skin barrier."
+        },
+        {
+            "step": "Sunscreen",
+            "description": "Melindungi kulit dari paparan sinar UV matahari yang berbahaya (gunakan pada siang hari)."
+        }
+    ]
 
-    sorted_products = sorted(results, key=lambda x: x["wp_score"], reverse=True)
+    grouped_data = {item["step"]: [] for item in steps_definition}
+    for r in results_sorted:
+        cat = classify_product(r)
+        if cat in grouped_data:
+            grouped_data[cat].append(r)
+
+    # Normalize within each step
+    for step_name, products_in_step in grouped_data.items():
+        step_total_s = sum(p["wp_score"] for p in products_in_step)
+        for p in products_in_step:
+            p["wp_score"] = p["wp_score"] / step_total_s if step_total_s > 0 else 0
+
+    # Build final steps list
+    final_steps = []
+    for step_def in steps_definition:
+        final_steps.append({
+            "step": step_def["step"],
+            "description": step_def["description"],
+            "products": grouped_data[step_def["step"]]
+        })
 
     return {
         "skin_type": skin_type,
-        "data": sorted_products
+        "data": final_steps
     }
 
 if __name__ == "__main__":
